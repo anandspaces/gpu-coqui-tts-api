@@ -1,0 +1,22 @@
+services:
+  tts-api:
+    build: .
+    container_name: coqui-tts-api
+    ports:
+      - "7500:7500"
+    volumes:
+      - ./models:/root/.local/share/tts
+    environment:
+      - COQUI_TOS_AGREED=1
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          memory: 8G  # Limit memory to prevent OOM
+    restart: unless-stopped
+    shm_size: '2gb'  # Increase shared memory for CUDA operations
